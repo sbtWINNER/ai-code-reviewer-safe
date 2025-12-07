@@ -6,10 +6,10 @@ import { ExpressAdapter } from "@bull-board/express";
 
 const app = express();
 
-// Подключаем Redis через имя контейнера
+// Подключаем Redis (используем localhost для локального запуска)
 const reviewQueue = new Queue("review-queue", {
   connection: {
-    host: process.env.REDIS_HOST || "reviewer-redis",
+    host: process.env.REDIS_HOST || "localhost",
     port: parseInt(process.env.REDIS_PORT || "6379", 10),
   },
 });

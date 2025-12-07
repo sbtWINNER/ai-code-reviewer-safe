@@ -1,11 +1,16 @@
 import TelegramBot from 'node-telegram-bot-api';
 
-const token = '8075879087:AAEQgyA44-SSYLN3muH9jbw0LxTRKxad_c0'; // вставь сюда токен бота
-export const chatId = '6400118613';     // ID чата, куда отправлять уведомления
+const token = process.env.TELEGRAM_BOT_TOKEN || "";
+export const chatId = process.env.TELEGRAM_CHAT_ID || "";
 
-export const bot = new TelegramBot(token, { polling: false });
+// Если нет токена или chatId — не инициализируем бота
+export const bot = token && chatId ? new TelegramBot(token, { polling: false }) : null;
 
 export function sendTelegramMessage(message: string) {
+  if (!bot || !chatId) {
+    console.warn("Telegram не настроен: TELEGRAM_BOT_TOKEN или TELEGRAM_CHAT_ID пусты");
+    return;
+  }
   bot.sendMessage(chatId, message)
      .then(() => console.log('Сообщение отправлено в Telegram'))
      .catch(err => console.error('Ошибка отправки в Telegram:', err));

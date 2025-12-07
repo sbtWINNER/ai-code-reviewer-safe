@@ -1,16 +1,19 @@
 {
   "name": "ai-code-reviewer-clean",
   "version": "1.0.0",
-  "type": "module",
+  "type": "commonjs",
   "scripts": {
-    "start": "ts-node src/workers/server.ts",
-    "test-telegram": "ts-node src/test-telegram.ts"
+    "start": "node -r dotenv/config -r ts-node/register/transpile-only src/server/webhook.ts",
+    "start:worker": "node -r dotenv/config -r ts-node/register/transpile-only src/jobs/worker.ts",
+    "test-telegram": "ts-node src/test-telegram.ts",
+    "build": "tsc",
+    "postinstall": "prisma generate"
   },
   "dependencies": {
     "@bull-board/api": "^6.14.2",
     "@bull-board/express": "^6.14.2",
     "@octokit/rest": "^22.0.1",
-    "@prisma/client": "^7.0.1",
+    "@prisma/client": "5.22.0",
     "axios": "^1.13.2",
     "body-parser": "^2.2.1",
     "bullmq": "^5.65.0",
@@ -28,7 +31,7 @@
     "@types/node-telegram-bot-api": "^0.61.11",
     "ts-node": "^10.9.1",
     "typescript": "^5.2.0",
-    "prisma": "^5.7.1",
+    "prisma": "5.22.0",
     "@types/pg": "^8.6.7"
   }
 }

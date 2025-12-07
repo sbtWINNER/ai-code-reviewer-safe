@@ -1,6 +1,8 @@
+import { config } from "../config/env";
+
 export function buildSlackReviewMessage({ repo, pr_number, result, duration }: { repo: string; pr_number: number; result: any; duration?: number }) {
   return {
-    channel: process.env.SLACK_CHANNEL_ID,
+    channel: config.SLACK_CHANNEL_ID,
 
     text: `AI Review for PR #${pr_number}`,
 

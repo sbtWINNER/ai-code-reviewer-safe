@@ -1,3 +1,4 @@
+import "dotenv/config";
 import express from "express";
 import crypto from "crypto";
 import { Queue } from "bullmq";
@@ -35,7 +36,7 @@ app.post("/webhook/github", async (req, res) => {
     console.log("📨 All headers:", JSON.stringify(req.headers, null, 2));
     
     const signature = req.headers["x-hub-signature-256"] as string;
-    const secret = process.env.GITHUB_WEBHOOK_SECRET || "";
+    const secret = config.GITHUB_WEBHOOK_SECRET || "";
 
     console.log("🔑 Secret from env:", secret ? `${secret.substring(0, 5)}...` : "NOT SET");
 

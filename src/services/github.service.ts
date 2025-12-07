@@ -5,25 +5,38 @@ export class GithubService {
   private octokit: Octokit;
 
   constructor() {
-    if (!process.env.GITHUB_TOKEN) {
+    const token = process.env.GITHUB_TOKEN;
+    if (!token) {
       throw new Error("GITHUB_TOKEN not set in env");
     }
-    this.octokit = new Octokit({ auth: process.env.GITHUB_TOKEN });
+    if (token.length < 20) {
+      throw new Error(`GITHUB_TOKEN seems too short (${token.length} chars). Token should be ~40+ characters.`);
+    }
+    console.log(`[GithubService] Initializing with token: ${token.slice(0, 10)}... (length: ${token.length})`);
+    this.octokit = new Octokit({ auth: token });
   }
 
   // Получаем raw diff (строка)
   async getPRDiff(repoFullName: string, prNumber: number) {
     const [owner, repo] = repoFullName.split("/");
-    const res = await this.octokit.request(
-      "GET /repos/{owner}/{repo}/pulls/{pull_number}",
-      {
-        owner,
-        repo,
-        pull_number: prNumber,
-        headers: { accept: "application/vnd.github.v3.diff" },
+    try {
+      const res = await this.octokit.request(
+        "GET /repos/{owner}/{repo}/pulls/{pull_number}",
+        {
+          owner,
+          repo,
+          pull_number: prNumber,
+          headers: { accept: "application/vnd.github.v3.diff" },
+        }
+      );
+      return typeof res.data === "string" ? res.data : "";
+    } catch (error: any) {
+      console.error(`[GithubService] Error getting PR diff for ${repoFullName} PR #${prNumber}:`, error.message);
+      if (error.status === 401) {
+        throw new Error(`GitHub authentication failed. Check GITHUB_TOKEN. Status: ${error.status}, Message: ${error.message}`);
       }
-    );
-    return typeof res.data === "string" ? res.data : "";
+      throw error;
+    }
   }
 
   // Получаем список файлов PR (массив с {filename, patch, status, additions, deletions})

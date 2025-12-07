@@ -31,7 +31,7 @@ Files (partial): ${JSON.stringify(fileList)}
 `;
 
     const body = {
-      model: "gpt-4",
+      model: process.env.OPENAI_MODEL || "gpt-3.5-turbo",
       messages: [
         { role: "system", content: system },
         { role: "user", content: user }

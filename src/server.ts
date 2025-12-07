@@ -4,16 +4,17 @@ import { createBullBoard } from '@bull-board/api';
 import { BullMQAdapter } from '@bull-board/api/bullMQAdapter'; // <-- используем адаптер
 import { ExpressAdapter } from '@bull-board/express';
 import { sendTelegramMessage } from './utils/telegram.ts';
+import { config } from './config/env.ts';
 
 const app = express();
 app.use(express.json());
 
-// Подключение очереди к Redis
-const reviewQueue = new Queue('review', {
+// Подключение очереди к Redis (используем конфиг вместо хардкода)
+const reviewQueue = new Queue('review-queue', {
   connection: {
-    host: 'redis-14897.c10.us-east-1-4.ec2.cloud.redislabs.com',
-    port: 14897,
-    password: 'jwgE6Phi9zadXBYfIT0CXplrkSnMrFmo',
+    host: config.REDIS_HOST,
+    port: config.REDIS_PORT,
+    password: config.REDIS_PASSWORD || undefined,
   },
 });
 
